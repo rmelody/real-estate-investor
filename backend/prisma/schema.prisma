@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-py"
+  output   = "../app/prisma"
+  recursive = true
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  properties   Property[]
+  favorites    Favorite[]
+  analyses     Analysis[]
+}
+
+model Property {
+  id             String    @id @default(uuid())
+  address        String
+  city           String
+  state          String    @db.VarChar(2)
+  zipCode        String    @db.VarChar(10)
+  propertyType   String
+  status         String
+  beds           Int?
+  baths          Decimal?  @db.Decimal(3, 1)
+  sqft           Int?
+  yearBuilt      Int?
+  purchasePrice  Decimal?  @db.Decimal(12, 2)
+  purchaseDate   DateTime?
+  currentValue   Decimal?  @db.Decimal(12, 2)
+  notes          String?
+  etag           String?
+  photos         Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime @updatedAt
+  userId         String
+
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  favorites Favorite[]
+  analyses  Analysis[]
+}
+
+model Favorite {
+  id         String    @id @default(uuid())
+  userId     String
+  propertyId String
+  createdAt  DateTime  @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, propertyId])
+  @@index([userId])
+}
+
+model Analysis {
+  id                     String    @id @default(uuid())
+  propertyId             String
+  purchasePrice          Decimal   @db.Decimal(12, 2)
+  downPayment            Decimal   @db.Decimal(12, 2)
+  loanAmount             Decimal   @db.Decimal(12, 2)
+  interestRate           Decimal   @db.Decimal(5, 2)
+  loanTermYears          Int
+  monthlyRent            Decimal   @db.Decimal(12, 2)
+  otherIncome            Decimal   @default(0) @db.Decimal(12, 2)
+  propertyTax            Decimal   @db.Decimal(12, 2)
+  insurance              Decimal   @db.Decimal(12, 2)
+  maintenancePct         Decimal   @default(5) @db.Decimal(5, 2)
+  vacancyPct             Decimal   @default(5) @db.Decimal(5, 2)
+  managementPct          Decimal   @default(8) @db.Decimal(5, 2)
+  hoa                    Decimal   @default(0) @db.Decimal(12, 2)
+  utilities              Decimal   @default(0) @db.Decimal(12, 2)
+  calculatedNoi          Decimal?  @db.Decimal(12, 2)
+  calculatedCapRate      Decimal?  @db.Decimal(5, 2)
+  calculatedCashOnCash   Decimal?  @db.Decimal(12, 2)
+  calculatedMonthlyCashFlow Decimal? @db.Decimal(12, 2)
+  calculatedDSCR         Decimal?  @db.Decimal(10, 2)
+  createdAt              DateTime  @default(now())
+
+  userId     String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

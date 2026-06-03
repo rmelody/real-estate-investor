@@ -1,15 +1,20 @@
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
-from sqlalchemy.orm import DeclarativeBase
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi import Depends
+from app.prisma import prisma
 from app.config import settings
 
-engine = create_async_engine(settings.database_url, echo=settings.debug)
-async_session = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await prisma.connect()
+    yield
+    await prisma.disconnect()
 
 
-class Base(DeclarativeBase):
-    pass
+async def get_prisma():
+    return prisma
 
 
-async def get_db() -> AsyncSession:
-    async with async_session() as session:
-        yield session
+async def init_db():
+    await prisma.connect()

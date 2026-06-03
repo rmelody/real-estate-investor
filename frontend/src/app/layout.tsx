@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
+import { AuthProvider } from "@/contexts/AuthContext";
+import { FavoritesProvider } from "@/contexts/FavoritesContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Real Estate Investor",
-  description: "Self-hosted deal analysis, pipeline, and portfolio tracking",
+  title: "Propwise",
+  description: "Real estate deal analysis and portfolio tracking",
 };
 
 export default function RootLayout({
@@ -13,12 +14,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className="min-h-screen bg-background antialiased">
-          {children}
-        </body>
-      </html>
-    </ClerkProvider>
+    <AuthProvider>
+      <FavoritesProvider>
+        <html lang="en">
+          <body className="min-h-screen bg-background antialiased">
+            {children}
+          </body>
+        </html>
+      </FavoritesProvider>
+    </AuthProvider>
   );
 }

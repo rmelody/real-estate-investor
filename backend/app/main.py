@@ -1,10 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
-from app.database import engine, Base
-from app.routers import properties
+from app.prisma import prisma
+from app.database import lifespan
 
-app = FastAPI(title=settings.app_name, version="0.1.0")
+app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -14,13 +14,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from app.routers import properties, analyses, favorites  # noqa
+
 app.include_router(properties.router, prefix="/api/properties", tags=["properties"])
-
-
-@app.on_event("startup")
-async def startup():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
+app.include_router(analyses.router, prefix="/api/analyses", tags=["analyses"])
+app.include_router(favorites.router, prefix="/api/favorites", tags=["favorites"])
 
 
 @app.get("/api/health")
